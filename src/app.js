@@ -19,6 +19,7 @@ const indexRouter = require('./routes/index');
 const authRouter = require('./routes/auth');
 const catwayRouter = require('./routes/catways');
 const catwayReservationRouter = require('./routes/catwayReservations');
+const userRouter = require('./routes/users');
 const reservationRouter = require('./routes/reservations');
 const errorHandler = require('./middlewares/errorHandler');
 
@@ -85,6 +86,7 @@ app.use('/', indexRouter);
 app.use('/auth', authRouter);
 app.use('/catways', catwayRouter);
 app.use('/catways/:catwayId/reservations', catwayReservationRouter);
+app.use('/users', userRouter);
 app.use('/reservations', reservationRouter);
 
 // Error handler (should be last)
