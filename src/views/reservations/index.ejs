@@ -1,0 +1,10 @@
+<%- include('../layout', { title: 'Mes réservations' }) %>
+<h3>Mes réservations</h3>
+<ul class="list-group">
+  <% reservations.forEach(function(r){ %>
+    <li class="list-group-item">
+      <strong><%= r.catway ? r.catway.title : 'Catway' %></strong>
+      — <%= r.status %>
+    </li>
+  <% }) %>
+</ul>

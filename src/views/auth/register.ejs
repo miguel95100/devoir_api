@@ -1,0 +1,19 @@
+<%- include('../layout', { title: 'Register' }) %>
+<form action="/auth/register" method="post" class="mx-auto" style="max-width:420px">
+  <% if (typeof error !== 'undefined') { %>
+    <div class="alert alert-danger"><%= error %></div>
+  <% } %>
+  <div class="mb-3">
+    <label class="form-label">Name</label>
+    <input class="form-control" name="name" />
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Email</label>
+    <input class="form-control" name="email" type="email" required />
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Password</label>
+    <input class="form-control" name="password" type="password" required />
+  </div>
+  <button class="btn btn-primary">Register</button>
+</form>
