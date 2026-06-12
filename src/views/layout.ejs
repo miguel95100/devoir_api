@@ -14,7 +14,12 @@
         <div class="collapse navbar-collapse">
           <ul class="navbar-nav ms-auto">
             <% if (currentUser) { %>
-            <li class="nav-item"><form method="post" action="/auth/logout"><button class="btn btn-link">Logout</button></form></li>
+            <li class="nav-item">
+              <form method="post" action="/auth/logout" class="d-inline">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                <button class="btn btn-link">Logout</button>
+              </form>
+            </li>
             <% } else { %>
             <li class="nav-item"><a class="nav-link" href="/auth/login">Login</a></li>
             <li class="nav-item"><a class="nav-link" href="/auth/register">Register</a></li>

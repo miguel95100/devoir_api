@@ -1,6 +1,10 @@
 const express = require('express');
 const router = express.Router();
 const authController = require('../controllers/authController');
+const { authLimiter } = require('../middlewares/rateLimiter');
+
+// Appliquer un rate limiter aux routes d'authentification
+router.use(authLimiter);
 
 // Routes d'authentification
 router.get('/register', authController.getRegister);

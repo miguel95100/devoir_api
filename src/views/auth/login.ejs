@@ -1,5 +1,6 @@
 <%- include('../layout', { title: 'Login' }) %>
 <form action="/auth/login" method="post" class="mx-auto" style="max-width:360px">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
   <% if (typeof error !== 'undefined') { %>
     <div class="alert alert-danger"><%= error %></div>
   <% } %>

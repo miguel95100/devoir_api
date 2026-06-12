@@ -6,10 +6,14 @@ const session = require('express-session');
 const MongoStore = require('connect-mongo');
 const passport = require('passport');
 const methodOverride = require('method-override');
+const helmet = require('helmet');
+const mongoSanitize = require('express-mongo-sanitize');
+const csurf = require('csurf');
 
 const connectDB = require('./config/db');
 const configurePassport = require('./config/passport');
 const logger = require('./config/logger');
+const rateLimiter = require('./middlewares/rateLimiter');
 
 const indexRouter = require('./routes/index');
 const authRouter = require('./routes/auth');
@@ -29,12 +33,17 @@ connectDB(process.env.MONGO_URI).catch(err => {
 app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'ejs');
 
+// Security middlewares
+app.use(helmet());
+app.use(mongoSanitize());
+
 // Middlewares
 if (process.env.NODE_ENV !== 'test') app.use(morgan('dev'));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(methodOverride('_method'));
 app.use(express.static(path.join(__dirname, 'public')));
+app.use(rateLimiter.globalLimiter);
 
 // Sessions
 app.use(
@@ -50,6 +59,13 @@ app.use(
     }
   })
 );
+
+// CSRF protection
+app.use(csurf());
+app.use((req, res, next) => {
+  res.locals.csrfToken = req.csrfToken();
+  next();
+});
 
 // Passport
 configurePassport(passport);
