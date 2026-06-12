@@ -1,9 +1,10 @@
 const express = require('express');
 const router = express.Router();
 const reservationController = require('../controllers/reservationController');
-const { ensureAuthenticated } = require('../middlewares/auth');
+const isAuthenticated = require('../middlewares/isAuthenticated');
 
-router.get('/', ensureAuthenticated, reservationController.index);
-router.post('/', ensureAuthenticated, reservationController.create);
+// Protéger les routes de réservation en exigeant l'authentification
+router.get('/', isAuthenticated, reservationController.index);
+router.post('/', isAuthenticated, reservationController.create);
 
 module.exports = router;
