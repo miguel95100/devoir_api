@@ -1,23 +1,47 @@
 const mongoose = require('mongoose');
 
+/**
+ * Schéma Mongoose pour les Catways.
+ * Ce modèle contient les propriétés nécessaires à la gestion
+ * des catways dans l'application.
+ */
 const CatwaySchema = new mongoose.Schema(
   {
-    title: { type: String, required: true },
-    slug: { type: String, required: true, unique: true },
-    description: String,
-    location: {
-      address: String,
-      coords: { type: { type: String, default: 'Point' }, coordinates: [Number] }
+    // Identifiant numérique unique pour chaque catway
+    catwayNumber: {
+      type: Number,
+      required: [true, 'Le numéro du catway est requis'],
+      unique: true,
+      validate: {
+        validator: Number.isInteger,
+        message: 'Le numéro du catway doit être un entier valide'
+      }
     },
-    capacity: { type: Number, default: 1 },
-    price: { type: Number, default: 0 },
-    images: [String],
-    owner: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
-    status: { type: String, enum: ['active', 'inactive', 'archived'], default: 'active' }
+
+    // Type de catway : long ou short
+    catwayType: {
+      type: String,
+      required: [true, 'Le type du catway est requis'],
+      enum: {
+        values: ['long', 'short'],
+        message: 'Le type du catway doit être "long" ou "short"'
+      }
+    },
+
+    // État libre pour le statut métier
+    catwayState: {
+      type: String,
+      required: [true, 'L\'état du catway est requis'],
+      trim: true,
+      default: 'unknown'
+    }
   },
-  { timestamps: true }
+  {
+    timestamps: true
+  }
 );
 
-CatwaySchema.index({ 'location.coords': '2dsphere' });
+// Index unique sur catwayNumber pour garantir l'unicité au niveau de la base.
+CatwaySchema.index({ catwayNumber: 1 }, { unique: true });
 
 module.exports = mongoose.model('Catway', CatwaySchema);
