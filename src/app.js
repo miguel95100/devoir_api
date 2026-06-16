@@ -14,6 +14,8 @@ const connectDB = require('./config/db');
 const configurePassport = require('./config/passport');
 const logger = require('./config/logger');
 const rateLimiter = require('./middlewares/rateLimiter');
+// Production runtime settings (trust proxy, https redirect)
+const applyProductionSettings = require('./config/production');
 
 const indexRouter = require('./routes/index');
 const authRouter = require('./routes/auth');
@@ -22,8 +24,15 @@ const catwayReservationRouter = require('./routes/catwayReservations');
 const userRouter = require('./routes/users');
 const reservationRouter = require('./routes/reservations');
 const errorHandler = require('./middlewares/errorHandler');
+const swaggerUi = require('swagger-ui-express');
+const swaggerSpec = require('./config/swagger');
 
 const app = express();
+
+// Apply production settings when running in production environment
+if (process.env.NODE_ENV === 'production') {
+  applyProductionSettings(app);
+}
 
 // Connect to DB
 connectDB(process.env.MONGO_URI).catch(err => {
@@ -62,12 +71,14 @@ app.use(
   })
 );
 
-// CSRF protection
-app.use(csurf());
-app.use((req, res, next) => {
-  res.locals.csrfToken = req.csrfToken();
-  next();
-});
+// CSRF protection (disabled in test environment to simplify automated tests)
+if (process.env.NODE_ENV !== 'test') {
+  app.use(csurf());
+  app.use((req, res, next) => {
+    res.locals.csrfToken = req.csrfToken();
+    next();
+  });
+}
 
 // Passport
 configurePassport(passport);
@@ -88,6 +99,9 @@ app.use('/catways', catwayRouter);
 app.use('/catways/:catwayId/reservations', catwayReservationRouter);
 app.use('/users', userRouter);
 app.use('/reservations', reservationRouter);
+
+// Swagger API documentation
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 // Error handler (should be last)
 app.use(errorHandler);
