@@ -57,19 +57,25 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use(rateLimiter.globalLimiter);
 
 // Sessions
-app.use(
-  session({
-    secret: process.env.SESSION_SECRET || 'keyboard cat',
-    resave: false,
-    saveUninitialized: false,
-    store: MongoStore.create({ mongoUrl: process.env.MONGO_URI }),
-    cookie: {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax'
-    }
-  })
-);
+const sessionConfig = {
+  secret: process.env.SESSION_SECRET || 'keyboard cat',
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax'
+  }
+};
+
+// Add MongoDB session store if MONGO_URI is provided
+if (process.env.MONGO_URI) {
+  sessionConfig.store = MongoStore.create({ mongoUrl: process.env.MONGO_URI });
+} else {
+  logger.warn('MONGO_URI not configured. Using in-memory session store (not recommended for production)');
+}
+
+app.use(session(sessionConfig));
 
 // CSRF protection (disabled in test environment to simplify automated tests)
 if (process.env.NODE_ENV !== 'test') {
