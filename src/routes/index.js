@@ -1,7 +1,12 @@
 const express = require('express');
 const router = express.Router();
-const catwayController = require('../controllers/catwayController');
 
-router.get('/', catwayController.index);
+/**
+ * GET /
+ * Homepage — Render index view
+ */
+router.get('/', (req, res) => {
+  res.render('index', { title: 'Port de Plaisance Russell' });
+});
 
 module.exports = router;
